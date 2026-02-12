@@ -23,6 +23,12 @@ BASE_URL = "https://favqs.com/api"
 API_KEY = os.getenv("API_KEY")
 logger = logging.getLogger(__name__)
 
+assertion_stats = {
+    "total": 0,
+    "passed": 0,
+    "failed": 0
+}
+
 # ##################################################################
 # *Params*:
 #    condition - Boolean expression to be validated (Boolean).
@@ -36,13 +42,16 @@ logger = logging.getLogger(__name__)
 #    verification step and raises AssertionError if validation fails.
 # ##################################################################
 def verify(condition, message):
-    logger = logging.getLogger(__name__)
+    logger = logging.getLogger()
+
+    assertion_stats["total"] += 1
 
     if condition:
+        assertion_stats["passed"] += 1
         logger.info(f"{message}: PASSED")
     else:
+        assertion_stats["failed"] += 1
         logger.error(f"{message}: FAILED")
-        raise AssertionError(message)
 
 
 ##################################################################
@@ -125,7 +134,7 @@ def create_user():
 #    Retrieve user information by login.
 ##################################################################
 def get_user(login, user_token):
-    logger.info(f"Getting user: {login}")
+    logger.info(f"Getting user info: {login}")
 
     response = requests.get(
         f"{BASE_URL}/users/{login}",

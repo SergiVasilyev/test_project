@@ -21,7 +21,6 @@
 #   3. Verify that user login and email match expected values.
 #   4. Update user login and email.
 #   5. Verify that updated values are correctly returned by API.
-#
 ######################################################################
 
 import pytest
@@ -36,9 +35,11 @@ from helpers.helper_methods import (
 logger = logging.getLogger(__name__)
 
 @pytest.fixture
-
 # Creates a new user before each test and returns user data with token.
 def created_user():
+    logger.info("")
+    logger.info("=" * 70)
+    logger.info("Creating a new user")
     response, user_data = create_user()
 
     verify(response.status_code == 200, "Status code is 200")
@@ -55,6 +56,7 @@ def created_user():
 
 # Test-1 Verifies that created user can be retrieved and data matches expected values.
 def test_create_and_get_user(created_user):
+    logger.info("")
     logger.info("Starting test_create_and_get_user")
 
     response = get_user(
@@ -64,31 +66,40 @@ def test_create_and_get_user(created_user):
 
     verify(response.status_code == 200, "Status code is 200")
 
-
     data = response.json()
 
+    verify("login" in data, "Login field exists")
     verify(data["login"] == created_user["login"], "Login matches")
-    verify(data["email"] == created_user["email"], "Email matches")
+
+    verify("account_details" in data, "Account details exists")
+    verify("email" in data["account_details"], "Email field exists")
+    verify(data["account_details"]["email"] == created_user["email"], "Email matches")
 
 
 # Test-2 Verifies that user login and email can be successfully updated.
 def test_update_user(created_user):
+    logger.info("")
     logger.info("Starting test_update_user")
 
-    new_login = created_user["login"] + "_updated"
-    new_email = "updated_" + created_user["email"]
+    new_login = created_user["login"] + "_upd"
+    new_email = "upd_" + created_user["email"]
 
-    response = update_user(
+    update_response  = update_user(
         login=created_user["login"],
         user_token=created_user["user_token"],
         new_login=new_login,
         new_email=new_email
     )
+    update_data = update_response.json()
+    verify(update_data["message"] == "User successfully updated.", "User successfully updated.")
 
-    verify(response.status_code == 200, "Status code is 200")
+    get_response = get_user(new_login, created_user["user_token"])
+    data = get_response.json()
 
-
-    data = response.json()
-
+    verify("login" in data, "Login field exists")
     verify(data["login"] == new_login, "Updated login matches")
-    verify(data["email"] == new_email, "Updated email matches")
+
+    verify("account_details" in data, "Account details exists")
+    verify("email" in data["account_details"], "Email field exists")
+    verify(data["account_details"]["email"] == new_email, "Updated email matches")
+

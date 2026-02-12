@@ -25,7 +25,6 @@ The project includes structured logging, execution time tracking, and clean help
 
 
 # Test Cases
-
 ## Test 1 – Create and Get User
 
 Steps:
@@ -51,14 +50,13 @@ Steps:
 ---
 
 # Environment Configuration
+   pip install -r requirements.txt
 
 Before running tests, generate an API Key:
 
-👉 https://favqs.com/api_keys
+   https://favqs.com/api_keys
 
 Set the API key as an environment variable.
+# Windows (PowerShell)
 
-### Windows (PowerShell)
-
-```powershell
-$env:API_KEY="your_api_key_here"
+   $env:API_KEY="your_api_key"
