@@ -34,14 +34,6 @@ from datetime import datetime
 from helpers.helper_methods import assertion_stats
 
 
-
-# def pytest_configure(config):
-#     pass
-
-
-
-
-
 def pytest_sessionstart(session):
     assertion_stats["total"] = 0
     assertion_stats["passed"] = 0
